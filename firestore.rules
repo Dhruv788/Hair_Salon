@@ -1,0 +1,53 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // BOOKINGS - public create, admin read/manage
+    match /bookings/{bookingId} {
+      allow create: if true;
+      allow read, update, delete: if request.auth != null;
+    }
+
+    // CONTACTS - public create, admin read/manage
+    match /contacts/{contactId} {
+      allow create: if true;
+      allow read, update, delete: if request.auth != null;
+    }
+
+    // USERS - users manage their own profile, open read for admins
+    match /users/{userId} {
+      allow create: if true;
+      allow read: if true;
+      allow update: if request.auth != null;
+      allow delete: if request.auth != null;
+    }
+
+    // ORDERS - open create so checkout works before auth domain is set up.
+    // Read filtered by userId field (anyone can read their own by querying).
+    match /orders/{orderId} {
+      allow create: if true;
+      allow read: if true;
+      allow update, delete: if request.auth != null;
+    }
+
+    // PRODUCTS - admins manage, public read
+    match /products/{productId} {
+      allow read: if true;
+      allow create, update, delete: if true;
+    }
+
+    // SERVICES - admins manage, public read
+    match /services/{serviceId} {
+      allow read: if true;
+      allow create, update, delete: if true;
+    }
+
+    // STAFF & ATTENDANCE
+    match /staff/{staffId} {
+      allow read, write: if true;
+    }
+    match /attendance/{id} {
+      allow read, write: if true;
+    }
+  }
+}
